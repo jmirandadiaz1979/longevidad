@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longevity Lab </title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0f0d;--bg2:#0f1812;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--accent:#3ddc84;--accent2:#2ab86a;
+--accent-dim:rgba(61,220,132,0.12);--accent-dim2:rgba(61,220,132,0.06);--teal:#2dd4bf;--amber:#f59e0b;
+--red:#ef4444;--blue:#60a5fa;--purple:#a78bfa;--coral:#fb7185;
+--text:#ffffff;--text2:#dddddd;--text3:#bbbbbb;
+--font-display:'DM Serif Display',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;
+--radius:12px;--radius-lg:20px;--radius-xl:28px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.65;min-height:100vh;
+background-image:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(61,220,132,0.07) 0%,transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 110%,rgba(45,212,191,0.05) 0%,transparent 60%);}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.018;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px;}
+header{position:relative;z-index:1;padding:3.5rem 2rem 2.5rem;text-align:center;border-bottom:1px solid var(--border);}
+.logo-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid rgba(61,220,132,0.25);border-radius:100px;padding:4px 16px 4px 8px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;}
+.logo-badge span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+h1{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:400;line-height:1.1;letter-spacing:-0.01em;color:var(--text);margin-bottom:0.75rem;}
+h1 em{font-style:italic;color:var(--accent);}
+.subtitle{color:var(--text2);font-size:1rem;max-width:480px;margin:0 auto;font-weight:300;}
+.container{max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem;position:relative;z-index:1;}
+.section-label{font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border2);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1rem;backdrop-filter:blur(8px);transition:border-color 0.2s;}
+.card:hover{border-color:var(--border2);}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;}
+.habit-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.card h2{font-family:var(--font-display);font-size:1.25rem;font-weight:400;color:var(--text);letter-spacing:-0.01em;}
+.card h2 small{display:block;font-family:var(--font-body);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr;}header{padding:2.5rem 1.25rem 2rem;}.tab-btn{font-size:11px;padding:8px 4px;}}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12px;font-weight:500;color:var(--text2);letter-spacing:0.04em;}
+input[type=number],input[type=range],select{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:14px;padding:9px 12px;width:100%;outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;appearance:none;}
+input[type=number]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,220,132,0.12);}
+select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23dddddd' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
+select option{background:#131f16;}
+input[type=range]{padding:0;height:6px;cursor:pointer;background:var(--border2);border:none;border-radius:10px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);cursor:pointer;transition:transform 0.15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+.range-row{display:flex;align-items:center;gap:12px;}
+.range-row input[type=range]{flex:1;}
+.btn-generate{width:100%;padding:18px 32px;margin-top:2rem;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:var(--radius-xl);color:#0a0f0d;font-family:var(--font-body);font-size:16px;font-weight:600;letter-spacing:0.02em;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 8px 32px rgba(61,220,132,0.25);}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(61,220,132,0.35);}
+.tabs-bar{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:4px;margin-bottom:1.75rem;}
+.tab-btn{flex:1;padding:10px 8px;border:none;background:transparent;color:var(--text2);font-family:var(--font-body);font-size:13px;font-weight:500;border-radius:10px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.tab-btn.active{background:var(--accent);color:#0a0f0d;font-weight:600;}
+.tab-btn:not(.active):hover{background:var(--surface);color:var(--text);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeUp 0.35s ease forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#results{display:none;margin-top:3rem;}
+.score-panel{background:linear-gradient(135deg,rgba(61,220,132,0.08),rgba(45,212,191,0.05));border:1px solid rgba(61,220,132,0.2);border-radius:var(--radius-xl);padding:2rem;margin-bottom:2rem;text-align:center;}
+.score-number{font-family:var(--font-display);font-size:5rem;font-weight:400;color:var(--accent);line-height:1;margin-bottom:0.25rem;}
+.score-label{color:var(--text2);font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1.5rem;}
+.habit-bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:1.5rem;}
+.habit-bar-item{text-align:left;}
+.habit-bar-label{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:5px;display:flex;justify-content:space-between;}
+.habit-bar-track{height:5px;background:var(--border2);border-radius:10px;overflow:hidden;}
+.habit-bar-fill{height:100%;border-radius:10px;transition:width 0.8s cubic-bezier(0.16,1,0.3,1);}
+.result-section{margin-bottom:1.75rem;}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.result-card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.result-card-header h3{font-family:var(--font-display);font-size:1.1rem;font-weight:400;color:var(--text);}
+.result-card-body{padding:1.25rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:1rem;}
+.stat-box{background:var(--surface2);border-radius:10px;padding:12px;border:1px solid var(--border);}
+.stat-box .val{font-size:1.4rem;font-weight:600;color:var(--accent);}
+.stat-box .lbl{font-size:11px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em;}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:0.75rem;}
+.food-tag{background:var(--accent-dim2);border:1px solid rgba(61,220,132,0.15);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.tip-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.tip-list li{padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.55;display:flex;gap:10px;align-items:flex-start;}
+.tip-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.tip-ok{background:rgba(61,220,132,0.06);border:1px solid rgba(61,220,132,0.12);}
+.tip-warn{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.12);}
+.tip-bad{background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.12);}
+.supplement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:0.75rem;}
+.supp-card{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px;}
+.supp-card .sname{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.supp-card .sdose{font-size:11px;color:var(--accent);font-weight:500;margin-bottom:4px;}
+.supp-card .swhy{font-size:11px;color:var(--text2);line-height:1.4;}
+.schedule-row{display:flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;flex-wrap:wrap;margin-top:0.75rem;}
+.schedule-col{flex:1;min-width:80px;padding:12px;text-align:center;}
+.schedule-col:not(:last-child){border-right:1px solid var(--border2);}
+.sched-time{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+.sched-meal{font-size:12px;color:var(--text2);line-height:1.4;}
+.fasting-col{background:rgba(61,220,132,0.04);}
+.fasting-col .sched-time{color:var(--text2);}
+.fasting-col .sched-meal{color:var(--text2);font-style:italic;}
+.macro-bar{display:flex;height:10px;border-radius:10px;overflow:hidden;margin:10px 0 4px;gap:2px;}
+.macro-legend{display:flex;gap:16px;font-size:11px;color:var(--text2);flex-wrap:wrap;}
+.macro-legend span{display:flex;align-items:center;gap:5px;}
+.macro-dot{width:8px;height:8px;border-radius:50%;}
+.act-list{display:flex;flex-direction:column;gap:8px;margin-top:0.75rem;}
+.act-item{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);}
+.act-icon{font-size:20px;text-align:center;}
+.act-name{font-weight:600;color:var(--text);font-size:13px;}
+.act-mech{color:var(--text2);font-size:11px;margin-top:1px;}
+.act-badge{font-size:10px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;padding:3px 8px;border-radius:100px;white-space:nowrap;}
+.disclaimer{margin-top:3rem;padding:1rem 1.25rem;border:1px solid var(--border);border-radius:var(--radius);font-size:11.5px;color:var(--text3);line-height:1.6;text-align:center;}
+.ha1{background:rgba(61,220,132,0.12);}.ha2{background:rgba(45,212,191,0.12);}.ha3{background:rgba(96,165,250,0.12);}
+.ha4{background:rgba(167,139,250,0.12);}.ha5{background:rgba(245,158,11,0.12);}.ha6{background:rgba(251,113,133,0.12);}.ha7{background:rgba(248,230,148,0.12);}
+.coll-toggle{width:100%;background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:var(--text);font-family:var(--font-body);}
+.coll-label{font-size:13px;font-weight:500;color:var(--text2);}
+.coll-arrow{font-size:18px;color:var(--text2);transition:transform 0.25s;}
+.coll-toggle.open .coll-arrow{transform:rotate(180deg);}
+.coll-body{overflow:hidden;max-height:0;transition:max-height 0.4s ease;}
+.coll-body.open{max-height:1000px;}
+.bio-age-panel{background:linear-gradient(135deg,rgba(167,139,250,0.1),rgba(45,212,191,0.06));border:1px solid rgba(167,139,250,0.25);border-radius:var(--radius-xl);padding:1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.bio-age-num{font-family:var(--font-display);font-size:4rem;font-weight:400;line-height:1;}
+.bio-age-delta{font-size:14px;font-weight:600;margin-bottom:4px;}
+.bio-age-desc{font-size:12px;color:var(--text2);}
+.pct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:0.75rem;}
+.pct-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.pct-lbl{font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.pct-val{font-size:1.5rem;font-weight:600;color:var(--teal);}
+.pct-desc{font-size:11px;color:var(--text2);margin-top:3px;}
+.pct-bar{height:4px;background:var(--border2);border-radius:10px;margin-top:6px;overflow:hidden;}
+.pct-fill{height:100%;background:var(--teal);border-radius:10px;}
+.bio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:0.75rem;}
+.bio-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.bio-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.bio-val{font-size:13px;font-weight:600;margin-bottom:4px;}
+.bio-status{font-size:10px;padding:2px 7px;border-radius:100px;display:inline-block;}
+.bio-ok{color:#3ddc84;background:rgba(61,220,132,0.1);border:1px solid rgba(61,220,132,0.2);}
+.bio-warn{color:#f59e0b;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);}
+.bio-bad{color:#ef4444;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);}
+.gen-note{background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--text2);margin-top:8px;line-height:1.5;}
+.gen-note strong{color:var(--purple);}
+.goal-card{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:14px;margin-bottom:10px;transition:border-color 0.3s,background 0.3s;}
+.goal-habit{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);margin-bottom:6px;}
+.goal-title{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.goal-action{font-size:12px;color:var(--text2);margin-bottom:8px;line-height:1.5;}
+.goal-deadline{font-size:11px;color:var(--amber);font-weight:500;}
+.goal-cb{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.goal-cb input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.goal-cb label{font-size:12px;color:var(--text2);cursor:pointer;}
+.streak-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(251,113,133,0.07));border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;}
+.streak-num{font-family:var(--font-display);font-size:2.5rem;font-weight:400;color:var(--amber);line-height:1;}
+.streak-title{font-size:14px;font-weight:600;color:var(--text);}
+.streak-sub{font-size:12px;color:var(--text2);}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-top:0.75rem;}
+.badge-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;transition:border-color 0.2s;}
+.badge-card.unlocked{border-color:rgba(61,220,132,0.3);background:rgba(61,220,132,0.05);}
+.badge-card.locked{opacity:0.4;filter:grayscale(0.6);}
+.b-icon{font-size:28px;margin-bottom:6px;}
+.b-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.b-desc{font-size:10px;color:var(--text2);}
+.chart-wrap{position:relative;height:220px;margin:1rem 0;}
+.btn-sm{padding:8px 16px;border:1px solid var(--border2);border-radius:8px;background:var(--surface2);color:var(--text2);font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm.danger:hover{border-color:var(--red);color:var(--red);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:0.75rem;}
+.no-hist{text-align:center;padding:2.5rem 1rem;color:var(--text2);}
+.no-hist .nh-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+.seals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-top:0.75rem;}
+.seal-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.seal-num{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;}
+.seal-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.seal-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.pw-list{display:flex;flex-direction:column;gap:10px;margin-top:0.75rem;}
+.pw-item{display:grid;grid-template-columns:85px 1fr;gap:12px;align-items:start;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;}
+.pw-name{font-size:13px;font-weight:700;text-align:center;padding-top:2px;}
+.pw-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.sen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin-top:0.75rem;}
+.sen-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.sen-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.sen-type{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;}
+.sen-src{font-size:11px;color:var(--text2);}
+.c-lytic{color:var(--coral);}.c-static{color:var(--teal);}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#0a0f0d;font-family:var(--font-body);font-size:14px;font-weight:600;padding:12px 24px;border-radius:100px;box-shadow:0 8px 32px rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:all 0.3s;z-index:1000;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<header>
+  <div class="logo-badge"><span></span>Longevity Lab v2</div>
+  <h1>Tu programa de<br><em>longevidad</em> personalizado</h1>
+  <p class="subtitle">7 habitos &middot; Tracking &middot; Biomarcadores &middot; Ciencia avanzada</p>
+</header>
+<div class="container">
+<div class="section-label">Datos personales</div>
+<div class="card">
+  <div class="grid-3">
+    <div class="field"><label>Edad (anios)</label><input type="number" id="edad" min="18" max="100" value="35"></div>
+    <div class="field"><label>Peso (kg)</label><input type="number" id="peso" min="30" max="250" value="70"></div>
+    <div class="field"><label>Altura (cm)</label><input type="number" id="altura" min="100" max="230" value="170"></div>
+  </div>
+  <div class="grid-2" style="margin-top:1rem">
+    <div class="field"><label>Sexo biologico</label>
+      <select id="sexo"><option value="m">Masculino</option><option value="f">Femenino</option></select></div>
+    <div class="field"><label>Nivel de actividad fisica</label>
+      <select id="actividad">
+        <option value="1.2">Sedentario</option><option value="1.375">Moderado (1-3 d/sem)</option>
+        <option value="1.55" selected>Activo (4-5 d/sem)</option>
+        <option value="1.725">Muy activo (6-7 d/sem)</option><option value="1.9">Atleta (2x dia)</option>
+      </select></div>
+  </div>
+  <div class="field" style="margin-top:1rem">
+    <label>Nivel de estres percibido: <span id="estres-val" style="color:var(--accent);font-weight:600">5</span>/10</label>
+    <div class="range-row"><input type="range" id="estres" min="1" max="10" value="5" oninput="document.getElementById('estres-val').textContent=this.value"></div>
+  </div>
+</div>
+<div class="section-label" style="margin-top:2rem">Los 7 habitos</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha1">&#x1F966;</div><div><h2><small style="color:var(--accent)">Habito 1</small>Nutricion</h2></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Porciones de vegetales al dia</label>
+      <select id="h1_veg"><option value="0">0 porciones</option><option value="1">1 porcion</option><option value="2">2 porciones</option><option value="3" selected>3 porciones</option><option value="4">4 porciones</option><option value="5">5+ porciones</option></select></div>
+    <div class="field"><label>Consumo de azucares/ultraprocesados</label>
+      <select id="h1_azucar"><option value="3">Diario</option><option value="2">3-4 veces/sem</option><option value="1" selected>Ocasional</option><option value="0">Raro o nunca</option></select></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha2">&#x1F4A7;</div><div><h2><small style="color:var(--teal)">Habito 2</small>Hidratacion</h2></div></div>
+  <div class="field">
+    <label>Litros de agua pura al dia: <span id="agua-val" style="color:var(--teal);font-weight:600">1.5</span> L</label>
+    <div class="range-row"><input type="range" id="h2_agua" min="0.5" max="4" step="0.5" value="1.5" oninput="document.getElementById('agua-val').textContent=parseFloat(this.value).toFixed(1)"></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha3">&#x1F319;</div><div><h2><small style="color:var(--blue)">Habito 3</small>Descanso avanzado</h2></div></div>
+  <div class="grid-2" style="margin-bottom:0.75rem">
+    <div class="field"><label>Ritmo circadiano y duracion</label>
+      <select id="ritmo_sueno"><option value="0">Horario irregular (+-2h)</option><option value="1">Regular pero menos de 7h</option><option value="2" selected>Regular 7-8 horas optimo</option></select></div>
+    <div class="field"><label>Ronquidos o apnea</label>
+      <select id="apneas"><option value="0">Ronco fuerte / apnea diagnosticada</option><option value="1" selected>Ronco leve ocasional</option><option value="2">No ronco</option></select></div>
+  </div>
+  <div class="field"><label>Exposicion a luz nocturna</label>
+    <select id="luz_nocturna"><option value="0">Pantallas 1h antes de dormir</option><option value="1" selected>Moderado con filtro azul</option><option value="2">Sin pantallas 2h antes</option></select></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha4">&#x1F9D8;</div><div><h2><small style="color:var(--purple)">Habito 4</small>Gestion emocional</h2></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Practica de mindfulness/meditacion</label>
+      <select id="h4_mind"><option value="0">No practico</option><option value="1">Ocasionalmente</option><option value="2" selected>Varias veces/semana</option><option value="3">Diariamente</option></select></div>
+    <div class="field"><label>Carga de estres cronico</label>
+      <select id="h4_estres_cron"><option value="3">Alta - estres constante</option><option value="2" selected>Moderada</option><option value="1">Baja</option><option value="0">Muy baja</option></select></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha5">&#x26A0;&#xFE0F;</div><div><h2><small style="color:var(--amber)">Habito 5</small>Reduccion de toxicos</h2></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Uso de plasticos, teflon, ambientadores</label>
+      <select id="h5_plasticos"><option value="3">Diario intensivo</option><option value="2" selected>Moderado</option><option value="1">Bajo</option><option value="0">Minimo activo</option></select></div>
+    <div class="field"><label>Cosmeticos con toxicos (parabenos, SLS...)</label>
+      <select id="h5_cosmeticos"><option value="3">Convencionales sin filtrar</option><option value="2" selected>Algunos naturales</option><option value="1">Mayoria naturales</option><option value="0">Todo organico</option></select></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha6">&#x1F3C3;</div><div><h2><small style="color:var(--coral)">Habito 6</small>Deporte y movimiento</h2></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Sesiones de ejercicio por semana</label>
+      <select id="h6_freq"><option value="0">0 - sedentario</option><option value="1">1-2 sesiones</option><option value="2" selected>3-4 sesiones</option><option value="3">5-6 sesiones</option><option value="4">7+ (atleta)</option></select></div>
+    <div class="field"><label>Cardio zona 2 (puedes hablar mientras)</label>
+      <select id="h6_zona2"><option value="0">No se que es</option><option value="1">Lo se pero no practico</option><option value="2" selected>Lo practico a veces</option><option value="3">Central en mi rutina</option></select></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="habit-icon ha7">&#x1F48A;</div><div><h2><small style="color:#f8e694">Habito 7</small>Suplementacion inteligente</h2></div></div>
+  <div class="grid-2">
+    <div class="field"><label>Suplementos actuales</label>
+      <select id="h7_supp"><option value="0">Ninguno</option><option value="1">Basicos (D, omega-3)</option><option value="2" selected>Varios (Mg, B12...)</option><option value="3">Protocolo avanzado</option></select></div>
+    <div class="field"><label>Conocimiento de activadores (NMN, resveratrol...)</label>
+      <select id="h7_conocimiento"><option value="0">No los conozco</option><option value="1" selected>Superficialmente</option><option value="2">Los he investigado</option><option value="3">Los uso activamente</option></select></div>
+  </div>
+</div>
+<div class="section-label" style="margin-top:2rem">Ayuno y activadores</div>
+<div class="card">
+  <div class="grid-2">
+    <div class="field"><label>Protocolo de ayuno intermitente</label>
+      <select id="ayuno"><option value="1212">12:12 Iniciacion</option><option value="1410">14:10 Estandar</option><option value="168" selected>16:8 Recomendado</option><option value="186">18:6 Avanzado</option><option value="204">20:4 Intensivo</option><option value="omad">OMAD</option><option value="824">Ayuno 24h (2x/sem)</option></select></div>
+    <div class="field"><label>Interes en alimentos activadores</label>
+      <select id="activadores_interes"><option value="no">No por ahora</option><option value="si" selected>Si, incluirlos</option><option value="avanzado">Si, protocolo avanzado</option></select></div>
+  </div>
+</div>
+<div class="section-label" style="margin-top:2rem">Biomarcadores (opcional)</div>
+<div class="card">
+  <button class="coll-toggle" id="bio-tog" onclick="toggleColl('bio-body','bio-tog')">
+    <span class="coll-label">&#x1F9EA; Introduce tus ultimos analisis</span><span class="coll-arrow">&#9660;</span>
+  </button>
+  <div class="coll-body" id="bio-body">
+    <div style="padding-top:1.25rem">
+      <div class="grid-3" style="margin-bottom:0.75rem">
+        <div class="field"><label>HbA1c (%)</label><input type="number" id="bio_hba1c" min="4" max="12" step="0.1" placeholder="ej: 5.4"></div>
+        <div class="field"><label>HDL (mg/dL)</label><input type="number" id="bio_hdl" min="20" max="120" placeholder="ej: 65"></div>
+        <div class="field"><label>Trigliceridos (mg/dL)</label><input type="number" id="bio_trig" min="30" max="600" placeholder="ej: 90"></div>
+      </div>
+      <div class="grid-3" style="margin-bottom:0.75rem">
+        <div class="field"><label>PCR (mg/L)</label><input type="number" id="bio_pcr" min="0" max="20" step="0.1" placeholder="ej: 0.8"></div>
+        <div class="field"><label>Vitamina D (ng/mL)</label><input type="number" id="bio_vitd" min="5" max="150" placeholder="ej: 45"></div>
+        <div class="field"><label>Homocisteina (umol/L)</label><input type="number" id="bio_hcy" min="3" max="40" step="0.1" placeholder="ej: 8.5"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Presion sistolica (mmHg)</label><input type="number" id="bio_sis" min="80" max="200" placeholder="ej: 120"></div>
+        <div class="field"><label>Presion diastolica (mmHg)</label><input type="number" id="bio_dia" min="50" max="130" placeholder="ej: 80"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section-label" style="margin-top:2rem">Factores geneticos (opcional avanzado)</div>
+<div class="card">
+  <button class="coll-toggle" id="gen-tog" onclick="toggleColl('gen-body','gen-tog')">
+    <span class="coll-label">&#x1F9EC; Personalizacion segun tu genetica</span><span class="coll-arrow">&#9660;</span>
+  </button>
+  <div class="coll-body" id="gen-body">
+    <div style="padding-top:1.25rem">
+      <div class="grid-2" style="margin-bottom:0.75rem">
+        <div class="field"><label>Mutacion MTHFR</label>
+          <select id="gen_mthfr"><option value="nose">No lo se</option><option value="normal">Sin mutacion</option><option value="hetero">Heterocigoto</option><option value="homo">Homocigoto</option></select></div>
+        <div class="field"><label>Genotipo APOE</label>
+          <select id="gen_apoe"><option value="nose">No lo se</option><option value="33">APOE 3/3 normal</option><option value="34">APOE 3/4 riesgo moderado</option><option value="44">APOE 4/4 alto riesgo</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Metabolizacion de cafeina</label>
+          <select id="gen_cafe"><option value="nose">No lo se</option><option value="rapido">Rapida CYP1A2</option><option value="lento">Lenta CYP1A2</option></select></div>
+        <div class="field"><label>Intolerancia a lactosa</label>
+          <select id="gen_lactosa"><option value="no">No</option><option value="leve">Leve</option><option value="si">Si, intolerante</option></select></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="btn-generate" onclick="generarPrograma()">&#x26A1; Generar mi programa de longevidad</button>
+
+<!-- RESULTADOS -->
+<div id="results">
+  <div class="tabs-bar" style="margin-top:2rem">
+    <button class="tab-btn active" onclick="switchTab('tab1',this)">&#x1F4CA; Mi programa</button>
+    <button class="tab-btn" onclick="switchTab('tab2',this)">&#x1F4C8; Evolucion</button>
+    <button class="tab-btn" onclick="switchTab('tab3',this)">&#x1F52C; Ciencia</button>
+  </div>
+  <!-- TAB 1 -->
+  <div id="tab1" class="tab-panel active">
+    <div class="bio-age-panel"><div class="bio-age-num" id="r_bioage">--</div>
+      <div><div class="bio-age-delta" id="r_bioage_delta"></div><div class="bio-age-desc" id="r_bioage_desc"></div></div></div>
+    <div class="score-panel">
+      <div class="score-number" id="r_score">--</div>
+      <div class="score-label">Puntuacion de longevidad global</div>
+      <div class="habit-bars" id="r_habit_bars"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Tu posicion vs la poblacion (NHANES)</div>
+      <div class="pct-grid" id="r_percentiles"></div>
+    </div>
+    <div class="result-section" id="r_bio_section" style="display:none">
+      <div class="section-label">Analisis de biomarcadores</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1FA78;</span><h3>Tus valores vs rangos de longevidad optima</h3></div>
+        <div class="result-card-body"><div class="bio-grid" id="r_bio_values"></div><div id="r_bio_notes" style="margin-top:1rem"></div></div>
+      </div>
+    </div>
+    <div id="r_gen_notes"></div>
+    <div class="result-section" style="margin-top:1.25rem">
+      <div class="section-label">Tus 3 objetivos SMART prioritarios</div>
+      <div id="r_smart_goals"></div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Plan nutricional personalizado</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F525;</span><h3>Requerimiento calorico y macros</h3></div>
+        <div class="result-card-body">
+          <div class="stat-grid" id="r_calorias"></div>
+          <div style="margin-top:1rem"><div style="font-size:12px;color:var(--text2);margin-bottom:4px">Distribucion de macronutrientes recomendada</div>
+          <div class="macro-bar" id="r_macro_bar"></div><div class="macro-legend" id="r_macro_legend"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x23F1;</span><h3 id="r_ayuno_titulo">Ventana de alimentacion</h3></div>
+        <div class="result-card-body"><div class="schedule-row" id="r_schedule"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F33F;</span><h3>Alimentos clave para longevidad</h3></div>
+        <div class="result-card-body"><div style="font-size:13px;color:var(--text2);margin-bottom:0.5rem">Incluye estos alimentos diariamente:</div><div class="food-grid" id="r_alimentos"></div></div>
+      </div>
+    </div>
+    <div class="result-section" id="r_act_section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F52C;</span><h3>Alimentos activadores de longevidad</h3></div>
+        <div class="result-card-body"><div style="font-size:13px;color:var(--text2);margin-bottom:0.5rem">Activan autofagia, sirtuinas, reducen senescencia:</div><div class="act-list" id="r_activadores"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Recomendaciones por habito</div>
+      <div class="result-card"><div class="result-card-body"><ul class="tip-list" id="r_habitos_tips"></ul></div></div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Estrategia de suplementacion</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F48A;</span><h3>Suplementos para tu perfil</h3></div>
+        <div class="result-card-body"><div class="supplement-grid" id="r_suplementos"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F6E1;</span><h3>Protocolo de reduccion de toxicos</h3></div>
+        <div class="result-card-body"><ul class="tip-list" id="r_toxicos"></ul></div>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 2 -->
+  <div id="tab2" class="tab-panel">
+    <div id="r_streak_banner"></div>
+    <div class="result-section">
+      <div class="section-label">Evolucion de tu puntuacion</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F4C8;</span><h3>Historial de check-ins semanales</h3></div>
+        <div class="result-card-body">
+          <div id="r_evo_empty" class="no-hist"><div class="nh-icon">&#x1F4CA;</div><p>Genera tu programa y haz clic en "Registrar esta semana" para empezar a rastrear tu progreso.</p></div>
+          <div id="r_evo_wrap" style="display:none"><div class="chart-wrap"><canvas id="evoChart"></canvas></div><div id="r_evo_delta" style="font-size:13px;color:var(--text2);margin-top:0.5rem"></div></div>
+          <div class="btn-row">
+            <button class="btn-sm" onclick="guardarCheckin()">&#x1F4BE; Registrar esta semana</button>
+            <button class="btn-sm danger" onclick="borrarHistorial()">&#x1F5D1; Borrar historial</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Logros desbloqueados</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F3C5;</span><h3>Insignias de adherencia</h3></div>
+        <div class="result-card-body"><div class="badges-grid" id="r_badges"></div></div>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 3 -->
+  <div id="tab3" class="tab-panel">
+    <div class="result-section">
+      <div class="section-label">Biologia molecular del envejecimiento</div>
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F9EC;</span><h3>Los 12 sellos del envejecimiento (Lopez-Otin 2023)</h3></div>
+        <div class="result-card-body"><div class="seals-grid" id="r_seals"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x2697;</span><h3>Vias moleculares activadas por tu protocolo</h3></div>
+        <div class="result-card-body"><div class="pw-list" id="r_pathways"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F3AF;</span><h3>Senoliticos y senostaticos naturales</h3></div>
+        <div class="result-card-body">
+          <p style="font-size:12.5px;color:var(--text2);margin-bottom:0.75rem;line-height:1.6"><strong style="color:var(--coral)">Senoliticos:</strong> eliminan celulas senescentes (zombi). <strong style="color:var(--teal)">Senostaticos:</strong> suprimen su secrecion inflamatoria (SASP) sin eliminar la celula.</p>
+          <div class="sen-grid" id="r_senolytics"></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F550;</span><h3>Reloj epigenetico y metilacion del ADN</h3></div>
+        <div class="result-card-body"><div style="font-size:13px;color:var(--text2);line-height:1.65" id="r_methylation"></div></div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="result-card">
+        <div class="result-card-header"><span style="font-size:22px">&#x1F6E1;</span><h3>Inmunosenescencia</h3></div>
+        <div class="result-card-body"><ul class="tip-list" id="r_immunosen"></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="disclaimer" style="position:relative;z-index:1">
+  Este programa es orientativo y educativo, no constituye asesoramiento medico. Consulta siempre con un profesional antes de cambios en alimentacion, ejercicio o suplementacion.
+</div>
+</div><!-- /container -->
+<div class="toast" id="toast"></div>
+
+<script>
+var LS='longevitylab_v2';
+var _sc=null,_score=0,_agua=1.5;
+var _evoChart=null;
+
+function g(id){return document.getElementById(id);}
+function gv(id){var el=g(id);return el?el.value:'';}
+function gi(id){return parseInt(gv(id))||0;}
+function gf(id){return parseFloat(gv(id))||0;}
+
+function showToast(msg){
+  var t=g('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3200);
+}
+function toggleColl(bid,tid){g(bid).classList.toggle('open');g(tid).classList.toggle('open');}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  g(id).classList.add('active');btn.classList.add('active');
+  if(id==='tab2')renderEvo();
+}
+function loadD(){try{return JSON.parse(localStorage.getItem(LS))||{h:[],done:[]};}catch(e){return{h:[],done:[]};}}
+function saveD(d){try{localStorage.setItem(LS,JSON.stringify(d));}catch(e){}}
+
+function calcTMB(p,a,e,s){return s==='m'?10*p+6.25*a-5*e+5:10*p+6.25*a-5*e-161;}
+
+function calcBioAge(edad,sc,bios,estres,rs,ap,ln){
+  var d=0;
+  if(sc.deporte<40)d+=2.5;else if(sc.deporte>80)d-=1.5;
+  if(rs+ap+ln<3)d+=1.8;
+  if(estres>=7)d+=2.5;else if(estres>=5)d+=1.0;
+  if(sc.nutricion<40)d+=1.8;
+  if(bios.hba1c&&bios.hba1c>5.6)d+=(bios.hba1c-5.6)*3;
+  if(bios.hdl){if(bios.hdl<45)d+=2;else if(bios.hdl>70)d-=1.5;}
+  if(bios.sis&&bios.sis>120)d+=(bios.sis-120)*0.15;
+  if(bios.hcy&&bios.hcy>12)d+=(bios.hcy-12)*0.4;
+  if(sc.toxicos<40)d+=1.2;
+  return Math.round((edad+d)*10)/10;
+}
+
+function calcPct(metric,val){
+  var T={
+    nutricion:[[20,10],[40,25],[60,48],[75,65],[85,78],[95,88],[100,94]],
+    hidratacion:[[0.5,8],[1,20],[1.5,42],[2,60],[2.5,75],[3,85],[4,92]],
+    descanso:[[20,10],[40,22],[60,48],[75,65],[85,78],[95,88],[100,94]],
+    deporte:[[0,5],[20,18],[40,35],[60,52],[75,68],[85,80],[100,90]],
+    vegetales:[[0,5],[1,20],[2,42],[3,62],[4,80],[5,92]]
+  };
+  var t=T[metric];if(!t)return 50;
+  for(var i=0;i<t.length;i++)if(val<=t[i][0])return t[i][1];
+  return t[t.length-1][1];
+}
+
+var BADGES=[
+  {id:'first',name:'Primer paso',desc:'Generaste tu primer programa',icon:'&#x1F331;'},
+  {id:'hydro',name:'Hidratacion constante',desc:'Media agua >2.5L en historial',icon:'&#x1F4A7;'},
+  {id:'score80',name:'Maestro longevidad',desc:'Score global >= 80/100',icon:'&#x1F3C6;'},
+  {id:'streak4',name:'Racha 4 semanas',desc:'4+ check-ins registrados',icon:'&#x1F525;'},
+  {id:'biohack',name:'Biohacker',desc:'Introdujiste biomarcadores',icon:'&#x1FA78;'},
+  {id:'improve',name:'Tendencia positiva',desc:'Mejoraste tu puntuacion',icon:'&#x1F4C8;'}
+];
+
+function getBadges(score,hist,hasBio){
+  var u=new Set();
+  if(hist.length>=1)u.add('first');
+  if(score>=80)u.add('score80');
+  if(hasBio)u.add('biohack');
+  if(hist.length>=4)u.add('streak4');
+  var ag=hist.filter(function(h){return h.agua;}).map(function(h){return h.agua;});
+  if(ag.length>=3&&ag.reduce(function(a,b){return a+b;},0)/ag.length>2.5)u.add('hydro');
+  if(hist.length>=2&&hist[hist.length-1].score>hist[0].score)u.add('improve');
+  return u;
+}
+
+function renderBadges(score,hist,hasBio){
+  var u=getBadges(score,hist,hasBio);
+  g('r_badges').innerHTML=BADGES.map(function(b){
+    var on=u.has(b.id);
+    return '<div class="badge-card '+(on?'unlocked':'locked')+'">'
+      +'<div class="b-icon">'+b.icon+'</div>'
+      +'<div class="b-name">'+b.name+'</div>'
+      +'<div class="b-desc">'+b.desc+'</div>'
+      +(on?'<div style="font-size:10px;color:var(--accent);margin-top:4px;font-weight:600">DESBLOQUEADO</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+function guardarCheckin(){
+  if(!_sc){showToast('Genera tu programa primero');return;}
+  var data=loadD();
+  var fecha=new Date().toISOString().split('T')[0];
+  if(data.h.find(function(h){return h.fecha===fecha;})){showToast('Ya tienes un check-in hoy');return;}
+  data.h.push({fecha:fecha,score:_score,sc:JSON.parse(JSON.stringify(_sc)),peso:gf('peso')||70,agua:_agua});
+  saveD(data);renderEvo();showToast('Check-in guardado. Sigue asi!');
+}
+
+function borrarHistorial(){
+  if(!confirm('Borrar todo el historial?'))return;
+  var data=loadD();data.h=[];saveD(data);renderEvo();showToast('Historial borrado');
+}
+
+function renderEvo(){
+  var data=loadD();var hist=data.h;
+  var hasBio=!!(gv('bio_hba1c')||gv('bio_hdl'));
+  if(!hist||hist.length===0){
+    g('r_evo_empty').style.display='block';g('r_evo_wrap').style.display='none';
+    g('r_streak_banner').innerHTML='';renderBadges(_score,[],hasBio);return;
+  }
+  g('r_evo_empty').style.display='none';g('r_evo_wrap').style.display='block';
+  var labels=hist.map(function(h){return h.fecha.slice(5);});
+  var scores=hist.map(function(h){return h.score;});
+  var ctx=g('evoChart').getContext('2d');
+  if(_evoChart)_evoChart.destroy();
+  _evoChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:labels,datasets:[{label:'Score',data:scores,borderColor:'#3ddc84',
+      backgroundColor:'rgba(61,220,132,0.08)',fill:true,tension:0.4,
+      pointBackgroundColor:'#3ddc84',pointRadius:5,pointHoverRadius:7}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(10,15,13,0.9)',titleColor:'#3ddc84',bodyColor:'#9ab8a4',borderColor:'rgba(255,255,255,0.1)',borderWidth:1}},
+      scales:{x:{ticks:{color:'#5d7a66',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{min:0,max:100,ticks:{color:'#5d7a66',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+  var delta=hist.length>=2?scores[scores.length-1]-scores[0]:0;
+  g('r_evo_delta').innerHTML=delta!==0
+    ?'<span style="color:'+(delta>0?'var(--accent)':'var(--red)')+';">'+(delta>0?'&uarr; Mejoraste ':'&darr; Bajaste ')+Math.abs(delta)+' puntos desde el primer registro</span>'
+    :'Primer check-in registrado. El grafico crecera con el tiempo.';
+  g('r_streak_banner').innerHTML='<div class="streak-banner"><div class="streak-num">'+hist.length+'</div>'
+    +'<div><div class="streak-title">'+hist.length+' check-in'+(hist.length>1?'s':'')+' &#x1F525;</div>'
+    +'<div class="streak-sub">Desde '+hist[0].fecha+'</div></div></div>';
+  renderBadges(_score,hist,hasBio);
+}
+
+function toggleGoal(id,checked){
+  var data=loadD();
+  if(checked){
+    if(data.done.indexOf(id)===-1)data.done.push(id);
+    showToast('Objetivo completado! Sigue asi.');
+    var card=document.getElementById('gc_'+id);
+    if(card){card.style.borderColor='rgba(61,220,132,0.4)';card.style.background='rgba(61,220,132,0.05)';}
+  }else{
+    data.done=data.done.filter(function(x){return x!==id;});
+  }
+  saveD(data);
+}
+
+var SEALS=[
+  {n:'Inestabilidad genomica',col:'#fb7185',d:'El dano al ADN se acumula con la edad. <b>Tu protocolo:</b> antioxidantes y ayuno activan reparacion NER/BER.'},
+  {n:'Desgaste de telomeros',col:'#f59e0b',d:'Los extremos cromosomicos se acortan. <b>Tu protocolo:</b> reducir estres oxidativo, mejorar sueno y zona 2 preserva telomeros.'},
+  {n:'Alteraciones epigeneticas',col:'#a78bfa',d:'Cambios en metilacion del ADN. <b>Tu protocolo:</b> folato, B12, colina estabilizan el reloj de Horvath.'},
+  {n:'Perdida de proteostasis',col:'#60a5fa',d:'Proteinas mal plegadas se acumulan. <b>Tu protocolo:</b> el ayuno activa autofagia — limpieza proteica celular.'},
+  {n:'Desregulacion macroautofagia',col:'#3ddc84',d:'Reduccion del reciclaje celular. <b>Tu protocolo:</b> ayuno 16h+, espermidina y ejercicio activan autofagia.'},
+  {n:'Senescencia celular',col:'#2dd4bf',d:'Celulas zombi inflamatorias se acumulan. <b>Tu protocolo:</b> quercetina y fisetina como senoliticos naturales.'},
+  {n:'Disfuncion mitocondrial',col:'#f59e0b',d:'Declive de la produccion energetica. <b>Tu protocolo:</b> zona 2, NMN/NR (NAD+), CoQ10 y resveratrol.'},
+  {n:'Desregulacion de nutrientes',col:'#fb7185',d:'mTOR hiperactivo, AMPK reducida. <b>Tu protocolo:</b> ayuno + ejercicio activan AMPK e inhiben mTOR.'},
+  {n:'Disfuncion de celulas madre',col:'#a78bfa',d:'Menor capacidad regenerativa. <b>Tu protocolo:</b> ayuno prolongado (24h ocasional) activa regeneracion de celulas madre.'},
+  {n:'Comunicacion intercelular alterada',col:'#60a5fa',d:'Inflammaging sistemico. <b>Tu protocolo:</b> omega-3, curcumina, ayuno suprimen NF-kB.'},
+  {n:'Disbiosis del microbioma',col:'#3ddc84',d:'Perdida de diversidad microbiana. <b>Tu protocolo:</b> fibra prebiotica, fermentados y polifenoles.'},
+  {n:'Inflammaging cronico',col:'#ef4444',d:'Motor central del envejecimiento. <b>Tu protocolo:</b> todos los habitos anteriores — la inflamacion es el sintoma, el estilo de vida la raiz.'}
+];
+
+var PATHWAYS=[
+  {n:'AMPK',c:'#3ddc84',d:'Sensor de energia celular. Se activa con ejercicio en ayunas, berberina y restriccion calorica. Inhibe mTOR y activa autofagia + biogenesis mitocondrial.'},
+  {n:'mTORC1',c:'#f59e0b',d:'Sensor anabolico. Inhibirlo mejora longevidad en todos los organismos. Lo inhiben el ayuno y la rapamicina; lo activan proteina y glucosa. Equilibrio clave.'},
+  {n:'Sirtuinas',c:'#a78bfa',d:'Desacetilasas dependientes de NAD+. SIRT1-7 regulan reparacion del ADN e inflamacion. Activadores: resveratrol, restriccion calorica, ejercicio, ayuno.'},
+  {n:'NAD+',c:'#60a5fa',d:'Cae un 50% cada 20 anos. Esencial para SIRT y PARP1. Restaurar con NMN/NR, ejercicio, sauna, ayuno. El target terapeutico mas estudiado en longevidad.'},
+  {n:'NRF2',c:'#2dd4bf',d:'Factor antioxidante maestro. Activa genes de defensa frente al estres oxidativo. Activadores: sulforafano (brocoli), resveratrol, curcumina, EGCG (matcha).'},
+  {n:'IGF-1',c:'#fb7185',d:'Niveles elevados aceleran envejecimiento via mTOR. Reducir con ayuno y restriccion proteica ocasional. Niveles moderados correlacionan con longevidad extrema.'}
+];
+
+var SENOLYTICS=[
+  {n:'Quercetina',t:'Senolitico',s:'Alcaparras, cebolla roja, manzana',c:'lytic'},
+  {n:'Fisetina',t:'Senolitico potente',s:'Fresa, manzana, uva, pepino',c:'lytic'},
+  {n:'Piperlongumina',t:'Senolitico',s:'Pimienta larga (Piper longum)',c:'lytic'},
+  {n:'EGCG (Matcha)',t:'Senostatico',s:'Te verde, te matcha',c:'static'},
+  {n:'Curcumina',t:'Senostatico',s:'Curcuma + pimienta negra',c:'static'},
+  {n:'Resveratrol',t:'Senostatico',s:'Uvas, arandanos, vino tinto',c:'static'},
+  {n:'Espermidina',t:'Autofagia / senostatico',s:'Germen de trigo, soja, champinones',c:'static'},
+  {n:'NMN / NR',t:'Senostatico via NAD+',s:'Suplemento, brocoli, aguacate',c:'static'}
+];
+
+function generarPrograma(){
+  var edad=gi('edad')||35, peso=gf('peso')||70, altura=gf('altura')||170;
+  var sexo=gv('sexo'), actFactor=gf('actividad')||1.55, estres=gi('estres')||5;
+  var h1_veg=gi('h1_veg'), h1_az=gi('h1_azucar'), h2_agua=gf('h2_agua');
+  var rs=gi('ritmo_sueno'), ap=gi('apneas'), ln=gi('luz_nocturna');
+  var h4m=gi('h4_mind'), h4ec=gi('h4_estres_cron');
+  var h5p=gi('h5_plasticos'), h5c=gi('h5_cosmeticos');
+  var h6f=gi('h6_freq'), h6z=gi('h6_zona2');
+  var h7s=gi('h7_supp'), h7k=gi('h7_conocimiento');
+  var ayuno=gv('ayuno'), activInt=gv('activadores_interes');
+  var gm=gv('gen_mthfr'), ga=gv('gen_apoe'), gc=gv('gen_cafe'), gl=gv('gen_lactosa');
+  _agua=h2_agua;
+
+  var bios={
+    hba1c:gf('bio_hba1c')||null, hdl:gf('bio_hdl')||null, trig:gf('bio_trig')||null,
+    pcr:gf('bio_pcr')||null, vitd:gf('bio_vitd')||null, hcy:gf('bio_hcy')||null,
+    sis:gf('bio_sis')||null, dia:gf('bio_dia')||null
+  };
+  // null out zeros
+  Object.keys(bios).forEach(function(k){if(bios[k]===0)bios[k]=null;});
+  var hasBio=Object.values(bios).some(function(v){return v!==null;});
+
+  // SCORES
+  var sleepSc=Math.min(100,Math.round((rs/2)*50+(ap/2)*25+(ln/2)*25));
+  var sc={
+    nutricion:Math.min(100,Math.round((h1_veg/5)*70+((3-h1_az)/3)*30)),
+    hidratacion:Math.min(100,Math.round((Math.min(h2_agua,3)/3)*100)),
+    descanso:sleepSc,
+    emocional:Math.min(100,Math.round((h4m/3)*50+((3-h4ec)/3)*50)),
+    toxicos:Math.min(100,Math.round(((3-h5p)/3)*50+((3-h5c)/3)*50)),
+    deporte:Math.min(100,Math.round((h6f/4)*60+(h6z/3)*40)),
+    suplementacion:Math.min(100,Math.round((h7s/3)*50+(h7k/3)*50))
+  };
+  var total=Math.round(Object.values(sc).reduce(function(a,b){return a+b;},0)/7);
+  _sc=JSON.parse(JSON.stringify(sc)); _score=total;
+
+  // Edad biologica
+  var bioAge=calcBioAge(edad,sc,bios,estres,rs,ap,ln);
+  var dd=Math.round((bioAge-edad)*10)/10;
+  var bcol=dd<=0?'var(--accent)':dd<=3?'var(--amber)':'var(--red)';
+  g('r_bioage').textContent=bioAge+'a';
+  g('r_bioage').style.color=bcol;
+  g('r_bioage_delta').innerHTML='<span style="color:'+bcol+'">'+(dd<=0?Math.abs(dd)+' anios menos que tu edad cronologica':'+'+dd+' anios mas que tu edad cronologica')+'</span>';
+  g('r_bioage_desc').textContent=dd<=-3?'Tu estilo de vida te rejuvenece significativamente!':dd<=0?'Tu estilo de vida te rejuvenece. Sigue optimizando.':dd<=3?'Pequena discrepancia. Los cambios sugeridos pueden revertirla en 6-12 meses.':'Tu edad biologica supera la cronologica. Este programa puede revertirlo.';
+
+  // Score bars
+  g('r_score').textContent=total+'/100';
+  var hnames=['Nutricion','Hidratacion','Descanso','Emocional','Toxicos','Deporte','Suplementacion'];
+  var hkeys=Object.keys(sc);
+  var hcols=['#3ddc84','#2dd4bf','#60a5fa','#a78bfa','#f59e0b','#fb7185','#f8e694'];
+  g('r_habit_bars').innerHTML=hkeys.map(function(k,i){
+    return '<div class="habit-bar-item"><div class="habit-bar-label"><span>'+hnames[i]+'</span><span style="color:'+hcols[i]+';font-weight:600">'+sc[k]+'</span></div>'
+      +'<div class="habit-bar-track"><div class="habit-bar-fill" style="width:'+sc[k]+'%;background:'+hcols[i]+'"></div></div></div>';
+  }).join('');
+
+  // Percentiles
+  var pData=[
+    {l:'Nutricion',m:'nutricion',v:sc.nutricion,s:'Score '+sc.nutricion},
+    {l:'Vegetales',m:'vegetales',v:h1_veg,s:h1_veg+' porciones/dia'},
+    {l:'Hidratacion',m:'hidratacion',v:h2_agua,s:h2_agua.toFixed(1)+' L/dia'},
+    {l:'Deporte',m:'deporte',v:sc.deporte,s:'Score '+sc.deporte},
+    {l:'Sueno',m:'descanso',v:sc.descanso,s:'Score calidad sueno'}
+  ];
+  g('r_percentiles').innerHTML=pData.map(function(p){
+    var pct=calcPct(p.m,p.v);
+    return '<div class="pct-card"><div class="pct-lbl">'+p.l+'</div><div class="pct-val">P'+pct+'</div>'
+      +'<div class="pct-desc">Superas al '+pct+'% de tu grupo de edad<br><small style="color:var(--text3)">'+p.s+'</small></div>'
+      +'<div class="pct-bar"><div class="pct-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+
+  // Biomarcadores
+  if(hasBio){
+    g('r_bio_section').style.display='block';
+    var items=[],notes=[];
+    function addBio(lbl,val,unit,ok,warn,optLabel,warnLabel,badLabel,note){
+      if(val===null)return;
+      var st=ok?'bio-ok':warn?'bio-warn':'bio-bad';
+      var sl=ok?optLabel:warn?warnLabel:badLabel;
+      items.push({lbl:lbl,val:val+unit,st:st,status:sl});
+      if(!ok&&note)notes.push(note);
+    }
+    addBio('HbA1c',bios.hba1c,'%',bios.hba1c<5.4,bios.hba1c<5.7,'Optimo','Normal-alto','Elevado','HbA1c '+bios.hba1c+'% — objetivo longevidad: &lt;5.4%. Ayuno 16:8 y sin ultraprocesados puede bajarlo 0.3-0.5% en 3 meses.');
+    addBio('HDL',bios.hdl,' mg/dL',bios.hdl>60,bios.hdl>45,'Optimo','Mejorable','Bajo','HDL '+bios.hdl+' mg/dL — objetivo: &gt;60. Aumentar con omega-3, ejercicio aerobico y grasas saludables.');
+    addBio('Trigliceridos',bios.trig,' mg/dL',bios.trig<100,bios.trig<150,'Optimo','Normal','Elevado','Trigliceridos '+bios.trig+' mg/dL — objetivo: &lt;100. El ayuno y reducir hidratos refinados son las intervenciones mas efectivas.');
+    addBio('PCR',bios.pcr,' mg/L',bios.pcr<1,bios.pcr<3,'Optimo','Leve elevacion','Inflamacion activa','PCR '+bios.pcr+' mg/L indica inflamacion sistemica. Prioritario: omega-3, sin ultraprocesados, reducir estres y mejorar sueno.');
+    addBio('Vitamina D',bios.vitd,' ng/mL',bios.vitd>=50&&bios.vitd<=80,bios.vitd>=30,'Optimo','Suboptimo','Deficiente','Vitamina D '+bios.vitd+' ng/mL — objetivo: 60-80. Dosis: '+(bios.vitd<30?'5000':'3000')+' UI D3 + 200 mcg K2. Repetir analitica en 3 meses.');
+    addBio('Homocisteina',bios.hcy,' umol/L',bios.hcy<9,bios.hcy<12,'Optimo','Elevada','Muy elevada','Homocisteina '+bios.hcy+' umol/L — riesgo cardiovascular. Reducir con B12 metilada 1000 mcg, metilfolato 400-800 mcg y TMG 1-3g/dia.');
+    addBio('P. sistolica',bios.sis,' mmHg',bios.sis<=115,bios.sis<=130,'Optima','Normal-alta','Elevada','Presion sistolica '+bios.sis+' mmHg. Objetivo: 110-120. Zona 2, reducir sodio, magnesio y gestion del estres.');
+    g('r_bio_values').innerHTML=items.map(function(b){return '<div class="bio-item"><div class="bio-lbl">'+b.lbl+'</div><div class="bio-val">'+b.val+'</div><span class="bio-status '+b.st+'">'+b.status+'</span></div>';}).join('');
+    g('r_bio_notes').innerHTML=notes.map(function(n){return '<div style="margin-bottom:6px"><ul class="tip-list"><li class="tip-warn"><span class="tip-icon">&#x1F4CB;</span><div style="font-size:12.5px;color:var(--text2)">'+n+'</div></li></ul></div>';}).join('');
+  }else{g('r_bio_section').style.display='none';}
+
+  // Genetica
+  var gnHTML='';
+  if(gm==='hetero'||gm==='homo')gnHTML+='<div class="gen-note"><strong>MTHFR '+gm+':</strong> Usa siempre <strong>metilfolato (5-MTHF)</strong> en lugar de acido folico. Anade TMG 1-3g/dia. Vitamina B12 como <strong>metilcobalamina</strong> obligatoriamente.</div>';
+  if(ga==='34'||ga==='44')gnHTML+='<div class="gen-note" style="margin-top:8px"><strong>APOE '+(ga==='44'?'4/4':'3/4')+':</strong> Reduce <strong>grasas saturadas</strong> (carne roja, lacteos, coco). Aumenta omega-3 a 4g/dia EPA+DHA. Controla lipidos cada 6 meses.</div>';
+  if(gc==='lento')gnHTML+='<div class="gen-note" style="margin-top:8px"><strong>Metabolizador lento de cafeina:</strong> 1 cafe maximo antes del mediodia. La cafeina persiste y deteriora el sueno. Considera te matcha (L-teanina + cafeina moderada).</div>';
+  if(gl==='si')gnHTML+='<div class="gen-note" style="margin-top:8px"><strong>Intolerancia a lactosa:</strong> Alternativas: kefir (fermentado, menos lactosa), yogur griego. Calcio en: sardinas, brocoli, chia, almendras.</div>';
+  g('r_gen_notes').innerHTML=gnHTML;
+
+  // SMART goals
+  var sorted=Object.entries(sc).sort(function(a,b){return a[1]-b[1];});
+  var GOALS={
+    nutricion:{id:'g_nut',habit:'Nutricion &#x1F966;',cur:h1_veg+' porciones/dia',tgt:'5 porciones/dia',dl:'4 semanas',act:'Batch cook dominical: asa cruciferas y prepara ensalada base. Una porcion extra en cada comida es el objetivo semanal.'},
+    hidratacion:{id:'g_hid',habit:'Hidratacion &#x1F4A7;',cur:h2_agua.toFixed(1)+'L/dia',tgt:(peso*0.033).toFixed(1)+'L/dia (33ml/kg)',dl:'2 semanas',act:'Botella 750ml en el escritorio. 1 vaso grande al despertar. Alarma a las 11h y a las 16h. Es el cambio de mayor impacto inmediato.'},
+    descanso:{id:'g_sue',habit:'Descanso &#x1F319;',cur:'Sueno suboptimo',tgt:'7-8h con horario constante +/-20 min',dl:'3 semanas',act:'Fija hora fija dormir/despertar. Sin pantallas 90 min antes. 18-19C en el dormitorio. Magnesio glicinato 300mg antes de dormir.'},
+    emocional:{id:'g_emo',habit:'Gestion emocional &#x1F9D8;',cur:'Sin practica regular',tgt:'10 min meditacion diaria',dl:'3 semanas',act:'App Waking Up o Insight Timer. Medita al despertar ANTES de revisar el movil. 10 min consistentes > 60 min irregulares.'},
+    toxicos:{id:'g_tox',habit:'Toxicos &#x26A0;',cur:'Exposicion moderada-alta',tgt:'Eliminar 3 fuentes principales de toxicos',dl:'6 semanas',act:'Semana 1: sustituye sartenteflon. Semana 2: revisa cosmeticos en EWG Skin Deep. Semana 3: filtro de agua para el grifo.'},
+    deporte:{id:'g_dep',habit:'Deporte &#x1F3C3;',cur:h6f+' sesiones/semana',tgt:'4 sesiones (2 zona 2 + 2 fuerza)',dl:'4 semanas',act:'Agenda como reuniones inamovibles. Zona 2: 45 min caminata/bici a ritmo de conversacion. Fuerza: 3 series x 8-12 repeticiones.'},
+    suplementacion:{id:'g_sup',habit:'Suplementacion &#x1F48A;',cur:'Sin protocolo completo',tgt:'Stack basico: D3+K2, Omega-3, Magnesio',dl:'1 semana',act:'Analitica con vitamina D y omega-3 index. Coloca los suplementos al lado del desayuno para recordarlos. Es la semana de mayor ROI.'}
+  };
+  var data=loadD();
+  var goalsHTML=sorted.slice(0,3).map(function(x){
+    var g2=GOALS[x[0]];if(!g2)return '';
+    var done=data.done.indexOf(g2.id)!==-1;
+    return '<div class="goal-card" id="gc_'+g2.id+'" style="'+(done?'border-color:rgba(61,220,132,0.4);background:rgba(61,220,132,0.05)':'')+'">'
+      +'<div class="goal-habit">'+g2.habit+'</div>'
+      +'<div class="goal-title">&#x1F3AF; '+g2.cur+' &rarr; '+g2.tgt+'</div>'
+      +'<div class="goal-action">'+g2.act+'</div>'
+      +'<div class="goal-deadline">&#x23F3; Plazo: '+g2.dl+'</div>'
+      +'<div class="goal-cb"><input type="checkbox" id="cb_'+g2.id+'" '+(done?'checked':'')+' onchange="toggleGoal(\''+g2.id+'\',this.checked)"><label for="cb_'+g2.id+'">Marcar como completado</label></div>'
+      +'</div>';
+  }).join('');
+  g('r_smart_goals').innerHTML=goalsHTML;
+
+  // Calorias
+  var tmb=calcTMB(peso,altura,edad,sexo);
+  var tdee=Math.round(tmb*actFactor);
+  var prot=Math.round(peso*(actFactor>=1.55?1.8:1.4));
+  var gkcal=Math.round(tdee*0.30), gg=Math.round(gkcal/9);
+  var pkcal=prot*4, ckcal=tdee-pkcal-gkcal, cg=Math.round(ckcal/4);
+  g('r_calorias').innerHTML='<div class="stat-box"><div class="val">'+tdee+'</div><div class="lbl">kcal/dia TDEE</div></div>'
+    +'<div class="stat-box"><div class="val">'+prot+'g</div><div class="lbl">Proteina</div></div>'
+    +'<div class="stat-box"><div class="val">'+cg+'g</div><div class="lbl">Carbohidratos</div></div>'
+    +'<div class="stat-box"><div class="val">'+gg+'g</div><div class="lbl">Grasas sanas</div></div>';
+  var pp=Math.round(pkcal/tdee*100), cp=Math.round(ckcal/tdee*100), gp=100-pp-cp;
+  g('r_macro_bar').innerHTML='<div style="flex:'+pp+';background:#3ddc84;border-radius:10px 0 0 10px"></div>'
+    +'<div style="flex:'+cp+';background:#60a5fa"></div>'
+    +'<div style="flex:'+gp+';background:#f59e0b;border-radius:0 10px 10px 0"></div>';
+  g('r_macro_legend').innerHTML='<span><span class="macro-dot" style="background:#3ddc84"></span>Proteina '+pp+'%</span>'
+    +'<span><span class="macro-dot" style="background:#60a5fa"></span>Carb. '+cp+'%</span>'
+    +'<span><span class="macro-dot" style="background:#f59e0b"></span>Grasa '+gp+'%</span>';
+
+  // Ayuno
+  var AM={
+    '1212':{l:'12:12',h:12,i:'8:00',f:'20:00',c:['Desayuno 8:00','Comida 13:00','Cena 19:30']},
+    '1410':{l:'14:10',h:14,i:'9:00',f:'19:00',c:['Desayuno 9:00','Comida 13:30','Cena 18:30']},
+    '168': {l:'16:8', h:16,i:'12:00',f:'20:00',c:['Primera comida 12:00','Merienda 16:00','Cena 19:30']},
+    '186': {l:'18:6', h:18,i:'13:00',f:'19:00',c:['Primera comida 13:00','Cena 18:30']},
+    '204': {l:'20:4', h:20,i:'15:00',f:'19:00',c:['Comida 15:00','Cena 18:30']},
+    'omad':{l:'OMAD', h:23,i:'14:00',f:'15:00',c:['Unica comida 14:00']},
+    '824': {l:'24h 2x/sem',h:24,i:'--',f:'--',c:['Ayuno completo 2 dias/semana']}
+  };
+  var a=AM[ayuno]||AM['168'];
+  g('r_ayuno_titulo').textContent='Protocolo '+a.l+' · '+a.i+' - '+a.f;
+  var sched='<div class="schedule-col fasting-col"><div class="sched-time">Ayuno '+a.h+'h</div><div class="sched-meal">Agua, te, cafe solo</div></div>';
+  a.c.forEach(function(cm){sched+='<div class="schedule-col"><div class="sched-time">Comida</div><div class="sched-meal">'+cm+'</div></div>';});
+  g('r_schedule').innerHTML=sched;
+
+  // Alimentos
+  var alimentos=[
+    ['&#x1F966;','Brocoli','Sulforafano·NRF2'],['&#x1FAD0;','Arandanos','Resveratrol·antioxidante'],
+    ['&#x1F375;','Te matcha','EGCG·sirtuinas'],['&#x1FAD2;','Aceite oliva virgen','Oleocantal·anti-inflam.'],
+    ['&#x1F9C5;','Cebolla roja','Quercetina·senolitico'],['&#x1FAD8;','Legumbres','Fibra·microbioma'],
+    ['&#x1F41F;','Salmon salvaje','Omega-3·EPA+DHA'],['&#x1F951;','Aguacate','Grasas·K·B5'],
+    ['&#x1F330;','Nueces','ALA·cardioproteccion'],['&#x1F36B;','Cacao 85%+','Epicatequina·musculo'],
+    ['&#x1F9C4;','Ajo','Alicina·inmunidad'],['&#x1FAD5;','Curcuma+pimienta','Curcumina·NF-kB']
+  ];
+  g('r_alimentos').innerHTML=alimentos.map(function(a){
+    return '<div class="food-tag"><span style="font-size:18px">'+a[0]+'</span><div><div style="font-size:12px;font-weight:600;color:var(--text)">'+a[1]+'</div><div style="font-size:10px;color:var(--text3)">'+a[2]+'</div></div></div>';
+  }).join('');
+
+  // Activadores
+  if(activInt!=='no'){
+    g('r_act_section').style.display='block';
+    var avz=activInt==='avanzado';
+    var acts=[
+      ['&#x1F33E;','Trigo sarraceno germinado','Espermidina → autofagia directa','Autofagia','#3ddc84'],
+      ['&#x1F375;','Te matcha','EGCG → AMPK y sirtuinas','Sirtuinas','#2dd4bf'],
+      ['&#x1FAD0;','Arandanos y uvas moradas','Resveratrol → SIRT1','SIRT1','#a78bfa'],
+      ['&#x1FAD2;','Aceite oliva virgen extra','Oleocantal → antisenescente','Anti-aging','#f59e0b'],
+      ['&#x1F344;','Shiitake/Maitake','Beta-glucanos → autofagia','Autofagia','#fb7185'],
+      ['&#x1F966;','Brocoli y cruciferas','Sulforafano → NRF2/NAD+','NAD+','#3ddc84'],
+      ['&#x1F36B;','Cacao 85%+','Epicatequina → masa muscular','Sirtuinas','#f8e694']
+    ];
+    if(avz)acts.push(
+      ['&#x1F9C5;','Alcaparras/cebolla roja','Quercetina → senolitico','Senolitico','#2dd4bf'],
+      ['&#x1F353;','Fresas y manzanas','Fisetina → senolitico potente','Senolitico','#fb7185']
+    );
+    g('r_activadores').innerHTML=acts.map(function(a){
+      return '<div class="act-item"><div class="act-icon">'+a[0]+'</div>'
+        +'<div><div class="act-name">'+a[1]+'</div><div class="act-mech">'+a[2]+'</div></div>'
+        +'<div class="act-badge" style="background:'+a[4]+'22;color:'+a[4]+';border:1px solid '+a[4]+'44">'+a[3]+'</div></div>';
+    }).join('');
+  }else{g('r_act_section').style.display='none';}
+
+  // Consejos habitos
+  var tips=[];
+  if(h1_veg<3)tips.push(['tip-bad','&#x1F966;','<b style="color:var(--text)">Nutricion:</b> '+h1_veg+' porcion(es)/dia es insuficiente. Objetivo 5+. Batch cook dominical: cruciferas asadas y ensalada base para toda la semana.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Nutricion:</b> '+h1_veg+' porciones/dia. Prioriza cruciferas 3x/semana y anade fermentados (kefir, kimchi) para el microbioma.']);
+  if(h1_az>=2)tips.push(['tip-bad','&#x26A0;','<b style="color:var(--text)">Azucares:</b> El consumo frecuente glica proteinas y activa inflammaging. Maximo 1 vez/semana. Sustituye por frutos secos, cacao 85% o fruta entera.']);
+  else if(h1_az===1)tips.push(['tip-warn','&#x26A0;','<b style="color:var(--text)">Azucares:</b> Consumo ocasional aceptable. Intenta eliminar completamente los ultraprocesados.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Azucares:</b> Excelente. Sin glicacion avanzada (AGEs) proteges tus tejidos del envejecimiento acelerado.']);
+  var aguaIdeal=(peso*0.033).toFixed(1);
+  if(h2_agua<1.5)tips.push(['tip-bad','&#x1F4A7;','<b style="color:var(--text)">Hidratacion:</b> '+h2_agua.toFixed(1)+'L insuficiente. Objetivo: '+aguaIdeal+'L/dia. 500ml al despertar + alarma 11h y 16h.']);
+  else if(h2_agua<2)tips.push(['tip-warn','&#x1F4A7;','<b style="color:var(--text)">Hidratacion:</b> Correcto pero tu ideal es '+aguaIdeal+'L/dia. Anade infusiones sin azucar entre comidas.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Hidratacion:</b> Excelente. La hidratacion optima potencia la detox renal y mantiene la funcion linfatica activa.']);
+  var sst=rs+ap+ln;
+  if(sst<3)tips.push(['tip-bad','&#x1F319;','<b style="color:var(--text)">Descanso:</b> Sueno muy comprometido. El sistema glinfaltico limpia el cerebro SOLO durante sueno profundo. Ritual: hora fija +/-20min, 18C, oscuridad, sin pantallas 90min antes.']);
+  else if(sst<5)tips.push(['tip-warn','&#x1F319;','<b style="color:var(--text)">Descanso:</b> Mejorable. Magnesio glicinato 300-400mg antes de dormir mejora el sueno profundo. Elimina luz azul con gafas o modo noche forzado.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Descanso:</b> Protocolo de sueno optimo. Eres de los pocos — es tu mayor activo de longevidad.']);
+  if(h4ec>=2||h4m===0)tips.push(['tip-bad','&#x1F9D8;','<b style="color:var(--text)">Gestion emocional:</b> El estres cronico acorta telomeros (Blackburn 2009) y activa el SASP inflamatorio. 10 min de meditacion/dia reduce cortisol medible en 6-8 semanas.']);
+  else if(h4m<=1)tips.push(['tip-warn','&#x1F9D8;','<b style="color:var(--text)">Gestion emocional:</b> Practica inconstante. App Waking Up o Insight Timer: 10 min al despertar ANTES de revisar el movil.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Gestion emocional:</b> Practica solida. Considera coherencia cardiaca (5-5-5) 3x/dia para regular el nervio vago y reducir cortisol.']);
+  if(h5p+h5c>=5)tips.push(['tip-bad','&#x1F6E1;','<b style="color:var(--text)">Toxicos (alta exposicion):</b> Los disruptores endocrinos alteran la senalizacion hormonal y epigenetica. Prioridad 1: no calentar en plastico. Prioridad 2: sartensin teflon. Prioridad 3: cosmeticos limpios.']);
+  else if(h5p+h5c>=3)tips.push(['tip-warn','&#x1F6E1;','<b style="color:var(--text)">Toxicos:</b> Buen progreso. Revisa cosmeticos con EWG Skin Deep o Think Dirty. Elimina parabenos, SLS, fragrance.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Toxicos:</b> Excelente exposicion baja. Filtra el agua (carbon activo u osmosis) para completar el protocolo.']);
+  if(h6f===0)tips.push(['tip-bad','&#x1F3C3;','<b style="color:var(--text)">Deporte:</b> Sin actividad. La sarcopenia es el predictor #1 de mortalidad temprana. Empieza con 30 min de caminata diaria: reduce mortalidad un 30% segun metaanalisis.']);
+  else if(h6z<=1)tips.push(['tip-warn','&#x1F3C3;','<b style="color:var(--text)">Zona 2:</b> 2-3 sesiones de 45 min/semana (puedes hablar). Activa AMPK, mejora VO2max y biogenesis mitocondrial — el entrenamiento mas estudiado para longevidad.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Deporte:</b> Rutina optima. Anade fuerza 2x/semana para preservar masa muscular y densidad osea — critico despues de los 35.']);
+  if(h7s===0)tips.push(['tip-warn','&#x1F48A;','<b style="color:var(--text)">Suplementacion:</b> El stack basico (D3, Omega-3, Magnesio) tiene la mejor evidencia y menor riesgo. Empieza por ahi esta semana.']);
+  else if(h7k<=1)tips.push(['tip-warn','&#x1F48A;','<b style="color:var(--text)">Suplementacion avanzada:</b> Los precursores de NAD+ (NMN/NR) son el area mas activa de investigacion. A partir de los 35 el NAD+ endogeno cae sistematicamente.']);
+  else tips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Suplementacion:</b> Perfil avanzado. Analitica completa cada 6 meses: vitamina D, omega-3 index, B12, homocisteina, ferritina, zinc.']);
+  g('r_habitos_tips').innerHTML=tips.map(function(t){
+    return '<li class="'+t[0]+'"><span class="tip-icon">'+t[1]+'</span><div>'+t[2]+'</div></li>';
+  }).join('');
+
+  // Suplementacion
+  var supps=[
+    {n:'Magnesio glicinato',d:edad>50?'400 mg/noche':'300 mg/noche',w:'Sueno, sistema nervioso, glucemia. 70% de la poblacion es deficiente.',show:true},
+    {n:'Vitamina D3 + K2',d:bios.vitd&&bios.vitd<30?'5000 UI D3 + 200 mcg K2':estres>=7||edad>40?'4000 UI D3 + 200 mcg K2':'2000 UI D3 + 100 mcg K2',w:'Inmunomodulacion, hueso, cardiovascular. Objetivo: 60-80 ng/mL.',show:true},
+    {n:'Omega-3 EPA+DHA',d:ga==='34'||ga==='44'?'4 g/dia EPA+DHA':'2-3 g/dia',w:'Anti-inflamatorio, neuroproteccion, trigliceridos. Indice omega-3 >8%.',show:true},
+    {n:'Vitamina B12 (metilcobalamina)',d:gm==='hetero'||gm==='homo'?'1000 mcg/dia':'500-1000 mcg/dia',w:gm==='hetero'||gm==='homo'?'MTHFR: SOLO metilcobalamina, nunca cianocobalamina.':'Metilacion ADN, energia neuronal, homocisteina.',show:sexo==='f'||edad>45||gm==='hetero'||gm==='homo'},
+    {n:'Metilfolato (5-MTHF)',d:'400-800 mcg/dia',w:'Donante de metilo activo. Obligatorio si MTHFR. Nunca acido folico sintetico.',show:gm==='hetero'||gm==='homo'},
+    {n:'Zinc + Cobre (10:1)',d:'15 mg Zn + 1.5 mg Cu',w:'Inmunidad, colageno, testosterona, tiroides.',show:h7s>=1},
+    {n:'NMN (Nicotinamida Mononucleotido)',d:edad>=40?'500 mg manana':'250 mg/dia',w:'Precursor directo de NAD+. Activa sirtuinas y mitocondrias. Critico >40 anos.',show:edad>=35||h7k>=2||activInt!=='no'},
+    {n:'Resveratrol trans',d:'500 mg con comida grasa',w:'Activa SIRT1. Mimesis de restriccion calorica. Potenciado con quercetina.',show:activInt!=='no'&&(edad>=40||h7k>=2)},
+    {n:'Espermidina',d:'10-15 mg/dia',w:'Activador directo de autofagia. Fuente: extracto germen de trigo.',show:activInt==='avanzado'},
+    {n:'Ashwagandha KSM-66',d:'600 mg/dia',w:'Reduce cortisol hasta 30%, mejora sueno y funcion tiroidea.',show:estres>=6||h4ec>=2},
+    {n:'Quercetina',d:'500 mg con comida',w:'Senolitico suave, antihistaminico, potencia NMN y resveratrol.',show:activInt!=='no'||h7k>=1},
+    {n:'TMG (trimetilglicina)',d:'1-3 g/dia',w:'Donante de metilo. Reduce homocisteina. Esencial con MTHFR.',show:gm==='hetero'||gm==='homo'||(bios.hcy&&bios.hcy>10)}
+  ];
+  var sHTML=supps.filter(function(s){return s.show;}).map(function(s){
+    return '<div class="supp-card"><div class="sname">&#x1F48A; '+s.n+'</div><div class="sdose">'+s.d+'</div><div class="swhy">'+s.w+'</div></div>';
+  }).join('');
+  g('r_suplementos').innerHTML=sHTML||'<p style="color:var(--text2)">Mantén tu protocolo actual y revisa en 3 meses.</p>';
+
+  // Toxicos
+  var txTips=[
+    ['&#x1F373;','<b style="color:var(--text)">Cocina:</b> Sustituye teflon por acero inox, hierro colado o ceramica libre de PFAS. Los PFAS se bioacumulan y alteran el sistema endocrino a dosis muy bajas.'],
+    ['&#x1F9F4;','<b style="color:var(--text)">Envases:</b> Nunca plastico en microondas. Vidrio borosilicato o acero para guardar alimentos. Evita plasticos 3 (PVC), 6 (PS) y 7.'],
+    ['&#x1F9F4;','<b style="color:var(--text)">Cosmeticos:</b> Revisa con EWG Skin Deep o Think Dirty. Elimina parabenos, fragrance/parfum, ftalatos y SLS. La piel absorbe compuestos en minutos.'],
+    ['&#x1F4A8;','<b style="color:var(--text)">Aire interior:</b> Ventila 15 min manana y noche. Plantas purificadoras (sansevieria, potus). Difusor con aceites esenciales puros en lugar de ambientadores con VOCs.'],
+    ['&#x1F4A7;','<b style="color:var(--text)">Agua:</b> Filtra con carbon activo (Berkey, Brita) o osmosis inversa. Elimina cloro, nitratos, microplasticos. Usa botellas de vidrio o acero inoxidable.'],
+    ['&#x1F9FC;','<b style="color:var(--text)">Limpieza del hogar:</b> Vinagre + bicarbonato + aceite de arbol de te reemplazan el 90% de limpiadores convencionales sin toxicos ni packaging excesivo.']
+  ];
+  g('r_toxicos').innerHTML=txTips.map(function(t){
+    return '<li class="tip-warn"><span class="tip-icon">'+t[0]+'</span><div>'+t[1]+'</div></li>';
+  }).join('');
+
+  // TAB 3: Sellos
+  g('r_seals').innerHTML=SEALS.map(function(s,i){
+    return '<div class="seal-card"><div class="seal-num" style="color:'+s.col+'">Sello #'+(i+1)+'</div>'
+      +'<div class="seal-name">'+s.n+'</div><div class="seal-desc">'+s.d+'</div></div>';
+  }).join('');
+
+  // Vias moleculares
+  var ayunoDesc='El ayuno '+a.l+' activa autofagia (sello 5), inhibe mTOR (sello 8), activa AMPK y reduce inflammaging (sello 12). Cuanto mayor la ventana de ayuno, mas profunda la autofagia (significativa a partir de 16h, maxima hacia las 24h).';
+  g('r_pathways').innerHTML=PATHWAYS.map(function(p){
+    return '<div class="pw-item"><div class="pw-name" style="color:'+p.c+'">'+p.n+'</div><div class="pw-desc">'+p.d+'</div></div>';
+  }).join('')+'<div class="pw-item"><div class="pw-name" style="color:var(--amber)">Tu ayuno</div><div class="pw-desc">'+ayunoDesc+'</div></div>';
+
+  // Senoliticos
+  g('r_senolytics').innerHTML=SENOLYTICS.map(function(s){
+    return '<div class="sen-card"><div class="sen-name">'+s.n+'</div><div class="sen-type c-'+s.c+'">'+s.t+'</div><div class="sen-src">'+s.s+'</div></div>';
+  }).join('');
+
+  // Metilacion
+  var mAyuno=a.l; var bioAgeCol=dd<=0?'var(--accent)':dd<=3?'var(--amber)':'var(--red)';
+  g('r_methylation').innerHTML='<b style="color:var(--text)">El reloj epigenetico de Horvath</b> mide la edad biologica con 96% de correlacion usando patrones de metilacion del ADN (2013, revisado 2018 con PhenoAge por Levine).'
+    +'<br><br>Tu edad biologica estimada es <b style="color:'+bioAgeCol+'">'+bioAge+' anios</b> vs '+edad+' cronologicos.'
+    +'<br><br><b style="color:var(--text)">Donantes de metilo para estabilizar el reloj:</b> Folato (vegetales hoja verde), colina (huevos, higado), betaina/TMG (remolacha, quinoa), B12 metilada, zinc.'
+    +(gm==='hetero'||gm==='homo'?' <b style="color:var(--purple)">Con MTHFR, el metilfolato y la TMG son criticos para ti.</b>':'')
+    +'<br><br><b style="color:var(--text)">Fitzgerald et al. 2021 (DNAMA trial):</b> Un protocolo de 8 semanas con dieta, ayuno, ejercicio, sueno y suplementos de metilacion revirtio el reloj de Horvath una media de 3.23 anios en hombres de 50-72 anios. El primer estudio controlado que lo demuestra en humanos.';
+
+  // Inmunosenescencia
+  var imTips=[];
+  if(edad>=50){
+    imTips.push(['tip-warn','&#x1F6E1;','<b style="color:var(--text)">Inmunosenescencia (>50 anios):</b> El timo involuciona y los linfocitos T naive disminuyen. Estrategias: zinc 15mg/dia (maduración T), vitamina D ≥2000 UI, ejercicio de fuerza 2x/semana activa celulas NK.']);
+    imTips.push(['tip-warn','&#x1F9A0;','<b style="color:var(--text)">SASP inflamatorio:</b> Las celulas senescentes acumuladas secretan IL-6, TNF-alfa y MMP activamente. Los senoliticos (quercetina, fisetina) tienen evidencia creciente en humanos (trial NCT02652052).']);
+  }else{
+    imTips.push(['tip-ok','&#x2705;','<b style="color:var(--text)">Inmunosenescencia preventiva:</b> A los '+edad+' anios puedes preservar la funcion inmune con zinc, vitamina D, ejercicio regular y reduccion de inflammaging sistemico. La prevencion es mucho mas efectiva que la correccion.']);
+  }
+  if(h6f<=1)imTips.push(['tip-bad','&#x1F3CB;','<b style="color:var(--text)">Ejercicio e inmunidad:</b> El ejercicio moderado-intensivo es el inmunomodulador mas potente sin receta. Aumenta celulas NK, reduce inflammaging y mejora vigilancia tumoral.']);
+  g('r_immunosen').innerHTML=imTips.map(function(t){
+    return '<li class="'+t[0]+'"><span class="tip-icon">'+t[1]+'</span><div>'+t[2]+'</div></li>';
+  }).join('');
+
+  // Mostrar y auto-guardar estado
+  g('results').style.display='block';
+  var autoData=loadD();autoData.ultimo=total;saveD(autoData);
+  setTimeout(function(){g('results').scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+</script>
+</body>
+</html>
